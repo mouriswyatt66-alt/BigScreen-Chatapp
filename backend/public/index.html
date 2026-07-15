@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Working In BigScreen Chatapp</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div id="auth" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">◆</div>
+    <h1 id="authAppName">Working In BigScreen Chatapp</h1>
+    <p class="auth-sub" id="authSub">Welcome back! We're glad to see you.</p>
+    <div id="authError" class="auth-error hidden"></div>
+    <form id="loginForm" class="auth-form">
+      <label>Email or Username</label>
+      <input type="text" id="loginId" autocomplete="username" required />
+      <label>Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password" required />
+      <button type="submit">Log In</button>
+      <p class="auth-switch">Need an account? <a href="#" id="showRegister">Register</a></p>
+    </form>
+    <form id="registerForm" class="auth-form hidden">
+      <label>Email</label>
+      <input type="email" id="regEmail" autocomplete="email" required />
+      <label>Username</label>
+      <input type="text" id="regUsername" autocomplete="username" required />
+      <label>Display Name</label>
+      <input type="text" id="regDisplay" autocomplete="nickname" />
+      <label>Password</label>
+      <input type="password" id="regPassword" autocomplete="new-password" required />
+      <button type="submit">Create Account</button>
+      <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Log In</a></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <nav class="guild-rail">
+    <div class="guild-icon home" id="homeBtn" title="Direct Messages">B</div>
+    <div class="rail-divider"></div>
+    <div id="guildList"></div>
+    <div class="guild-icon add" id="addGuildBtn" title="Add a server">+</div>
+  </nav>
+
+  <aside class="channel-sidebar">
+    <div class="sidebar-header" id="guildName">Home</div>
+    <div class="channel-scroll" id="channelList"></div>
+    <div class="voice-panel hidden" id="voicePanel">
+      <div class="voice-status" id="voiceStatus">Voice Connected</div>
+      <div class="voice-controls">
+        <button id="muteBtn" class="voice-btn">Mute</button>
+        <button id="videoBtn" class="voice-btn">Video</button>
+        <button id="leaveVoiceBtn" class="voice-btn danger">Leave</button>
+      </div>
+    </div>
+    <div class="user-panel">
+      <div class="user-avatar" id="selfAvatar"></div>
+      <div class="user-meta">
+        <div class="user-name" id="selfName"></div>
+        <div class="user-tag" id="selfTag"></div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+      <button class="icon-btn" id="logoutBtn" title="Log out">⎋</button>
+    </div>
+  </aside>
+
+  <main class="chat-area">
+    <header class="chat-header">
+      <button class="mobile-nav-btn" id="mobileNavBtn" title="Open navigation">☰</button>
+      <div class="channel-heading">
+        <span class="chat-hash">#</span>
+        <div><span id="channelTitle">Select a channel</span><small id="channelSubtitle">Choose a space to start chatting</small></div>
+      </div>
+      <button class="quick-search" id="quickSearch" type="button"><span>⌕</span><span>Search messages and spaces</span><kbd>Ctrl K</kbd></button>
+      <div class="header-actions">
+        <div class="realtime-status connecting" id="realtimeStatus"><span></span><strong>Connecting</strong><small id="latencyText">—</small></div>
+        <button class="icon-btn" id="toggleMembers" title="Members">👥</button>
+        <button class="icon-btn hidden" id="adminBtn" title="Admin">🛡</button>
+      </div>
+    </header>
+
+    <section class="video-grid hidden" id="videoGrid"></section>
+
+    <section class="messages" id="messages"></section>
+    <div class="typing-indicator" id="typingIndicator"></div>
+    <div class="composer-shell hidden" id="composerShell">
+      <div class="composer-tools"><button type="button" id="emojiBtn" title="Add emoji">☺</button><span id="composerHint">Realtime encrypted transport</span></div>
+      <div class="composer">
+        <input type="text" id="messageInput" placeholder="Write a message…" maxlength="4000" disabled />
+        <button id="sendBtn" disabled><span>Send</span><b>↗</b></button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="member-sidebar" id="memberSidebar">
+    <div class="member-header">Members — <span id="memberOnlineCount">0</span> online</div>
+    <div id="memberList"></div>
+  </aside>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<div class="command-backdrop hidden" id="commandPalette">
+  <div class="command-card">
+    <div class="command-input-wrap"><span>⌕</span><input id="commandInput" placeholder="Search channels, people, or actions…" autocomplete="off" /><kbd>ESC</kbd></div>
+    <div class="command-results" id="commandResults"></div>
+    <div class="command-footer"><span>↑↓ Navigate</span><span>Enter Select</span><span>Realtime search</span></div>
+  </div>
+</div>
+
+<div class="support-widget" id="supportWidget">
+  <div class="support-box hidden" id="supportBox">
+    <div class="support-box-head">
+      <button class="sh-close" id="supportClose">&times;</button>
+      <div class="sh-title">Live Support</div>
+      <div class="sh-sub">We typically reply in a few minutes</div>
+    </div>
+    <div class="support-intro" id="supportIntro">
+      <p>Hi! 👋 Have a question? Start a conversation with our team and we'll help you out in real time.</p>
+      <input type="text" id="supportName" placeholder="Your name (optional)" maxlength="48" />
+      <button id="supportStart">Start Chat</button>
+    </div>
+    <div class="support-thread hidden" id="supportThread"></div>
+    <div class="support-typing hidden" id="supportTyping"></div>
+    <div class="support-compose hidden" id="supportCompose">
+      <input type="text" id="supportInput" placeholder="Type your message…" maxlength="4000" />
+      <button id="supportSend">Send</button>
+    </div>
+  </div>
+  <button class="support-fab" id="supportFab" title="Live Support">💬</button>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

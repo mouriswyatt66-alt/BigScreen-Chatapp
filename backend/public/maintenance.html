@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Under Maintenance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0b0d14;
+    color: #eceef4;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(-45deg, #1a1c2e, #3b1d5e, #1e3a5f, #0f2e3d);
+    background-size: 400% 400%;
+    animation: gradientShift 16s ease infinite;
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .orb { position: fixed; border-radius: 50%; filter: blur(60px); opacity: .5; z-index: 0; }
+  .orb.a { width: 380px; height: 380px; background: #5865f2; top: -120px; left: -80px; animation: float1 14s ease-in-out infinite; }
+  .orb.b { width: 300px; height: 300px; background: #eb459e; bottom: -100px; right: -60px; animation: float2 18s ease-in-out infinite; }
+  .orb.c { width: 260px; height: 260px; background: #23a55a; bottom: 120px; left: 40%; animation: float1 20s ease-in-out infinite; }
+  @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(60px,40px) scale(1.15); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,-40px) scale(1.1); } }
+
+  .particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .particle { position: absolute; width: 6px; height: 6px; background: rgba(255,255,255,.5); border-radius: 50%; bottom: -10px; animation: rise linear infinite; }
+  @keyframes rise { to { transform: translateY(-110vh) translateX(40px); opacity: 0; } }
+
+  .card {
+    position: relative; z-index: 1; text-align: center; padding: 48px 40px; max-width: 560px;
+    background: rgba(20, 22, 34, .55);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 24px;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: cardIn .8s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  .gear-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 28px; }
+  .gear { position: absolute; inset: 0; font-size: 84px; display: flex; align-items: center; justify-content: center; }
+  .gear.g1 { animation: spin 6s linear infinite; }
+  .gear.g2 { font-size: 46px; top: 40px; left: 44px; width: auto; height: auto; inset: auto; color: #eb459e; animation: spinBack 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinBack { to { transform: rotate(-360deg); } }
+  .pulse-ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(88,101,242,.6); animation: pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  h1 {
+    font-size: 30px; font-weight: 800; margin-bottom: 12px; letter-spacing: .5px;
+    background: linear-gradient(90deg, #8b95ff, #ffffff, #f7a8d8, #8b95ff);
+    background-size: 300% auto;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% center; } }
+  p.sub { color: #b6bccb; font-size: 16px; line-height: 1.6; margin-bottom: 8px; }
+  p.app { color: #7b83a0; font-size: 13px; margin-bottom: 28px; text-transform: uppercase; letter-spacing: 2px; }
+
+  .bar { width: 100%; height: 8px; background: rgba(255,255,255,.08); border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+  .bar > span { display: block; height: 100%; width: 40%; border-radius: 6px;
+    background: linear-gradient(90deg, #5865f2, #eb459e); animation: slide 2s ease-in-out infinite; }
+  @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+
+  .dots { display: flex; gap: 8px; justify-content: center; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: #5865f2; animation: bounce 1.4s ease-in-out infinite; }
+  .dots span:nth-child(2) { animation-delay: .2s; background: #eb459e; }
+  .dots span:nth-child(3) { animation-delay: .4s; background: #23a55a; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-12px); opacity: 1; } }
+
+  .status { margin-top: 24px; font-size: 12px; color: #6b7488; }
+  .status .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #faa61a; margin-right: 6px; animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="card">
+    <div class="gear-wrap">
+      <div class="pulse-ring"></div>
+      <div class="gear g1">⚙️</div>
+      <div class="gear g2">⚙️</div>
+    </div>
+    <h1>We'll Be Right Back</h1>
+    <p class="sub">Our team is performing scheduled maintenance to make things even better. Thanks for your patience.</p>
+    <p class="app" id="appName">Working In BigScreen Chatapp</p>
+    <div class="bar"><span></span></div>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="status"><span class="live"></span><span id="statusText">Checking service status…</span></div>
+  </div>
+
+  <script src="/maintenance.js"></script>
+</body>
+</html>

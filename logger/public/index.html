@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Logs</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0b0d12; color: #d6dce5; height: 100vh; display: flex; flex-direction: column; }
+  header { background: #131722; border-bottom: 1px solid #232a39; padding: 12px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: .3px; }
+  header .dot { width: 9px; height: 9px; border-radius: 50%; background: #57f287; box-shadow: 0 0 8px #57f287; }
+  .controls { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+  select, input, button { background: #1c2333; color: #d6dce5; border: 1px solid #2c3547; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  input#search { width: 220px; }
+  button { cursor: pointer; }
+  button:hover { background: #263047; }
+  button.active { background: #5865f2; border-color: #5865f2; color: #fff; }
+  main { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .row { display: grid; grid-template-columns: 190px 96px 74px 1fr; gap: 12px; padding: 4px 18px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12.5px; border-bottom: 1px solid #12161f; align-items: start; }
+  .row:hover { background: #11151d; }
+  .ts { color: #6b7488; }
+  .svc { color: #8ab4f8; text-transform: uppercase; font-size: 11px; letter-spacing: .5px; }
+  .lvl { font-weight: 700; text-transform: uppercase; font-size: 11px; }
+  .lvl.debug { color: #7a8699; }
+  .lvl.info { color: #57b0f2; }
+  .lvl.warn { color: #faa61a; }
+  .lvl.error { color: #ed4245; }
+  .lvl.audit { color: #57f287; }
+  .lvl.token { color: #c792ea; }
+  .row.token { background: rgba(199,146,234,.06); }
+  .msg { white-space: pre-wrap; word-break: break-word; }
+
+  .stats-bar { display: flex; gap: 16px; padding: 16px 18px; background: #0e1119; border-bottom: 1px solid #232a39; flex-wrap: wrap; }
+  .stat-card { position: relative; background: linear-gradient(135deg, #151a26, #10131c); border: 1px solid #232a39; border-radius: 14px; padding: 16px 20px; min-width: 210px; overflow: hidden; }
+  .stat-card.wide { flex: 1; min-width: 320px; }
+  .stat-card .glow { position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(199,146,234,.35), transparent 70%); pointer-events: none; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #7a8699; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .stat-label .pip { width: 8px; height: 8px; border-radius: 50%; background: #c792ea; box-shadow: 0 0 8px #c792ea; animation: pip 1.6s ease-in-out infinite; }
+  @keyframes pip { 50% { opacity: .35; transform: scale(.8); } }
+  .stat-number { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: #fff;
+    background: linear-gradient(90deg, #c792ea, #82aaff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-number.bump { animation: bump .45s cubic-bezier(.2,.9,.2,1.4); }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+  .stat-sub { font-size: 12px; color: #6b7488; margin-top: 6px; }
+  .split { display: flex; gap: 22px; margin-top: 4px; }
+  .split div span { display: block; }
+  .split .k { font-size: 11px; color: #6b7488; text-transform: uppercase; letter-spacing: .5px; }
+  .split .v { font-size: 20px; font-weight: 700; color: #d6dce5; font-variant-numeric: tabular-nums; }
+
+  .rate-wrap { margin-top: 14px; }
+  .rate-head { display: flex; justify-content: space-between; font-size: 11px; color: #7a8699; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .rate-track { height: 12px; background: #1c2333; border-radius: 8px; overflow: hidden; position: relative; }
+  .rate-fill { height: 100%; width: 0%; border-radius: 8px;
+    background: linear-gradient(90deg, #5865f2, #c792ea, #eb459e); background-size: 200% 100%;
+    transition: width .7s cubic-bezier(.2,.8,.2,1); animation: flow 3s linear infinite; box-shadow: 0 0 14px rgba(199,146,234,.5); }
+  @keyframes flow { to { background-position: 200% 0; } }
+  .rate-fill.pulse { animation: flow 3s linear infinite, pulseGlow .6s ease; }
+  @keyframes pulseGlow { 0% { box-shadow: 0 0 14px rgba(199,146,234,.5); } 50% { box-shadow: 0 0 26px rgba(235,69,158,.9); } 100% { box-shadow: 0 0 14px rgba(199,146,234,.5); } }
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 40px; margin-top: 12px; }
+  .spark div { flex: 1; background: linear-gradient(180deg, #c792ea, #5865f2); border-radius: 3px 3px 0 0; min-height: 2px; transition: height .5s cubic-bezier(.2,.8,.2,1); opacity: .85; }
+  .meta { color: #6b7488; }
+  .row.error { background: rgba(237,66,69,.06); }
+  .row.audit { background: rgba(87,242,135,.05); }
+  footer { background: #131722; border-top: 1px solid #232a39; padding: 6px 18px; font-size: 12px; color: #6b7488; display: flex; gap: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="statusDot"></span>
+  <h1 id="title">Live Logs</h1>
+  <div class="controls">
+    <input id="search" placeholder="Filter text..." />
+    <select id="level">
+      <option value="">All levels</option>
+      <option value="debug">Debug</option>
+      <option value="info">Info</option>
+      <option value="warn">Warn</option>
+      <option value="error">Error</option>
+      <option value="audit">Audit</option>
+      <option value="token">Token</option>
+    </select>
+    <select id="service">
+      <option value="">All services</option>
+      <option value="backend">Backend</option>
+      <option value="websocket">WebSocket</option>
+      <option value="logger">Logger</option>
+    </select>
+    <button id="pause">Pause</button>
+    <button id="clear">Clear</button>
+    <button id="autoscroll" class="active">Auto-scroll</button>
+  </div>
+</header>
+<section class="stats-bar">
+  <div class="stat-card">
+    <div class="glow"></div>
+    <div class="stat-label"><span class="pip"></span>AI Tokens Reported Live</div>
+    <div class="stat-number" id="tokenTotal">0</div>
+    <div class="split">
+      <div><span class="k">Input</span><span class="v" id="tokenAccess">0</span></div>
+      <div><span class="k">Output</span><span class="v" id="tokenRefresh">0</span></div>
+      <div><span class="k">Cached</span><span class="v" id="tokenCached">0</span></div>
+    </div>
+  </div>
+  <div class="stat-card wide">
+    <div class="glow"></div>
+    <div class="stat-label"><span class="pip"></span>Claude / ChatGPT Usage WebSocket</div>
+    <div class="rate-wrap">
+      <div class="rate-head"><span id="rateNow">0 tokens / min</span><span id="ratePeak">peak 0</span></div>
+      <div class="rate-track"><div class="rate-fill" id="rateFill"></div></div>
+    </div>
+    <div class="spark" id="spark"></div>
+  </div>
+</section>
+<main id="log"></main>
+<footer>
+  <span id="count">0 entries</span>
+  <span id="file"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
